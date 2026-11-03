@@ -1658,6 +1658,12 @@ def _generate_and_store_ai_hint():
                 # blocked outright (not just one of many named in a prompt)
                 # rather than letting a repeated clue reach the participant.
                 hint_result = _request_ai_hint(repair_context, [returned_hint])
+            # Stored before the spinner exits: leaving the spinner is a script
+            # checkpoint, and a rerun queued meanwhile (the participant timer's
+            # autorefresh) is raised there. State assigned after it would be
+            # lost, the next run would ask the AI again, and near a timer
+            # deadline that repeats indefinitely (the "frozen" game).
+            _store_ai_hint(hint_result, hint_start_time, repair_context)
     except AIClueGenerationError as error:
         st.session_state.current_hint_start_time = ""
         log_event(
@@ -1673,6 +1679,10 @@ def _generate_and_store_ai_hint():
         )
         st.error("Failed to generate a valid AI clue after 3 attempts. Please try again.")
         return False
+    return True
+
+
+def _store_ai_hint(hint_result, hint_start_time, repair_context):
     hint_end_time = _now_iso()
     hint_time_sec = _seconds_between(hint_start_time, hint_end_time)
     st.session_state.hint = hint_result.get("hint", "")
@@ -1691,7 +1701,6 @@ def _generate_and_store_ai_hint():
         "attempts": hint_result.get("attempts"),
         "repair_context": repair_context,
     }
-    return True
 
 
 def _attach_ai_explanation(latest_item):
@@ -2258,16 +2267,20 @@ def _finish_deferred_ai_work(item):
     on the fresh page that follows the recording, instead of inside the run
     that recorded the turn -- a slow call there kept the old clue and timer on
     screen, and a rerun landing during it cut that run short. Each is
-    attempted once per turn."""
+    attempted once per turn. The attempted flags are set inside the spinner:
+    leaving it is a script checkpoint where a queued rerun is raised, and a
+    flag set after it would be lost, so the call would repeat on every run."""
     if item.get("clue_giver") == "ai" and not item.get("ai_explanation_attempted"):
         with st.spinner("AI is summarizing its clue..."):
             _attach_ai_explanation(item)
-        item["ai_explanation_attempted"] = True
+            item["ai_explanation_attempted"] = True
     if item.get("guesser") == "ai" and not item.get("wrong_guess_replacements_attempted"):
         if item.get("neutral_guesses") and not item.get("bomb_hit"):
             with st.spinner("AI is choosing the cards it would pick instead..."):
                 _attach_ai_wrong_guess_replacements(item)
-        item["wrong_guess_replacements_attempted"] = True
+                item["wrong_guess_replacements_attempted"] = True
+        else:
+            item["wrong_guess_replacements_attempted"] = True
 
 
 def _drop_stale_clue():
@@ -3410,12 +3423,12 @@ def _save_round_questionnaire(answers):
             st.session_state.round_bomb_hit,
             condition=st.session_state.get("condition", DEFAULT_CONDITION),
         )
-    log_event(
-        "ai_round_questionnaire_generated",
-        st.session_state.ai_round_questionnaire,
-        round_number=round_number,
-        turn_number="",
-    )
+        log_event(
+            "ai_round_questionnaire_generated",
+            st.session_state.ai_round_questionnaire,
+            round_number=round_number,
+            turn_number="",
+        )
 
 
 def _study_completion_code():
