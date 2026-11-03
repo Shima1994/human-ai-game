@@ -5,3 +5,7 @@ __pycache__/
 *.pyc
 *.csv
 .claude/
+
+# analysis: exported study data contains Prolific IDs; outputs are regenerated
+analysis/data/
+analysis/output/
