@@ -57,6 +57,24 @@ def read_setting(name):
         return ""
 
 
+# The game runs in one of two modes, set with STUDY_MODE. "prolific" is the
+# paid study the thesis data were collected with: the guides and summaries
+# announce the star bonus, the AI is told about it, and the final page shows
+# the Prolific completion code. "open" (the default) shares the game without
+# payment, e.g. in a course or on social media: neither money nor Prolific is
+# mentioned, and earning as many stars as possible stays the team goal.
+STUDY_MODES = ("open", "prolific")
+
+
+def study_mode():
+    mode = read_setting("STUDY_MODE").lower()
+    return mode if mode in STUDY_MODES else "open"
+
+
+def is_prolific_study():
+    return study_mode() == "prolific"
+
+
 def prolific_completion_code():
     """The study's 'completed' code from Prolific (blank when not configured)."""
     return read_setting("PROLIFIC_COMPLETION_CODE")
@@ -86,17 +104,21 @@ def prolific_params_from_url():
     }
 
 
-RUN_TYPES = ("participant", "pilot", "test")
+RUN_TYPES = ("participant", "open", "pilot", "test")
 
 
 def resolve_run_type(prolific_pid):
     """Which kind of session this is, so test and pilot data never mix with
     real participant data. Set RUN_TYPE ("pilot" or "test") as a secret or
-    environment variable to label a whole deployment; otherwise a session
-    is a participant session only when it arrived from Prolific with a PID."""
+    environment variable to label a whole deployment. Otherwise every session
+    of the open mode is "open", kept apart from the Prolific sample; in the
+    Prolific mode a session is a participant session only when it arrived
+    from Prolific with a PID."""
     configured = read_setting("RUN_TYPE").lower()
     if configured in ("pilot", "test"):
         return configured
+    if not is_prolific_study():
+        return "open"
     return "participant" if prolific_pid else "test"
 
 
@@ -104,7 +126,7 @@ def provisional_analysis_eligible(run_type, completed, attention_failures):
     """A first, automatic eligibility flag. The final inclusion decision is
     made at analysis time (attention checks, exceptionally fast completion,
     technical problems), so analysis may override it."""
-    return bool(run_type == "participant" and completed and attention_failures < 2)
+    return bool(run_type in ("participant", "open") and completed and attention_failures < 2)
 
 
 def attention_checks_failed(profile_answer, mid_game_answer):

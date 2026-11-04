@@ -10,6 +10,7 @@ on ui.screens (where it was imported by name, not on core.storage, since
 patching the origin module doesn't affect an already-bound `from x import y`
 reference).
 """
+import os
 import unittest
 from datetime import datetime, timezone
 from unittest.mock import patch
@@ -839,6 +840,7 @@ class DebriefingGateOrderingTests(unittest.TestCase):
         self.assertNotIn("TESTCODE1", rendered)
         self.assertNotIn("Your completion code", rendered)
 
+    @patch.dict(os.environ, {"STUDY_MODE": "prolific"})
     def test_completion_code_shown_on_the_final_screen_after_finish(self):
         """The code appears only after Finish study, on the final screen the
         participant looks at when they paste it into Prolific."""
@@ -853,6 +855,7 @@ class DebriefingGateOrderingTests(unittest.TestCase):
         self.assertIn("TESTCODE1", rendered)
         self.assertIn("Enter this code on Prolific to confirm your participation", rendered)
 
+    @patch.dict(os.environ, {"STUDY_MODE": "prolific"})
     def test_prolific_participant_gets_return_to_prolific_link(self):
         at = _fresh_app()
         self._base_state(at)
@@ -871,6 +874,25 @@ class DebriefingGateOrderingTests(unittest.TestCase):
             "https://app.prolific.com/submissions/complete?cc=TESTCODE1",
             link_urls,
         )
+
+    @patch.dict(os.environ, {"STUDY_MODE": "open"})
+    def test_open_mode_final_screen_mentions_neither_prolific_nor_money(self):
+        at = _fresh_app()
+        self._base_state(at)
+        at.session_state["prolific_pid"] = "5f1a2b3c4d5e6f7a8b9c0d1e"
+        at.session_state["debriefing_acknowledged"] = True
+        at.session_state["remote_log_status"] = ""
+        at.run()
+
+        self.assertFalse(at.exception)
+        rendered = _all_markdown_text(at)
+        self.assertNotIn("TESTCODE1", rendered)
+        self.assertNotIn("Prolific", rendered)
+        self.assertNotIn("bonus", rendered.lower())
+        self.assertNotIn("&pound;", rendered)
+        self.assertNotIn("£", rendered)
+        self.assertIn("Stars earned", rendered)
+        self.assertFalse([element for element in at.main if element.type == "link_button"])
 
 
 if __name__ == "__main__":

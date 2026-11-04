@@ -31,7 +31,7 @@ The wrapper reads `OPENAI_API_KEY` from the environment, or from Streamlit secre
 
 The experiment has two conditions with identical data collection but different communication context.
 
-Both conditions give the clue and guess prompts the same `GAME_RULES` block, written as the rules the participant read in the guide (4 rounds with alternating roles; 5 targets, 9 neutrals and 2 bombs; +2/+1 points; at most 3 completed turns and 2 skips per round; a star for all 5 targets without a bomb; the human's time limit), the same "WHAT IS AT STAKE" block (the team's goal is to earn as many stars as possible; the star bonus is £1 per star, £5 for all four), and the turns used and targets left in the current round. No prompt names the condition.
+Both conditions give the clue and guess prompts the same `GAME_RULES` block, written as the rules the participant read in the guide (4 rounds with alternating roles; 5 targets, 9 neutrals and 2 bombs; +2/+1 points; at most 3 completed turns and 2 skips per round; a star for all 5 targets without a bomb; the human's time limit), the same "WHAT IS AT STAKE" block (the team's goal is to earn as many stars as possible; the star bonus is £1 per star, £5 for all four; the open mode, `STUDY_MODE=open`, leaves out the bonus line and keeps the star goal), and the turns used and targets left in the current round. No prompt names the condition.
 
 ### Adaptive
 
@@ -337,4 +337,4 @@ Every table also carries a real `condition` column.
 - Model outputs remain stochastic; raw responses and latency are retained for audit.
 - Fallback use and repair attempts must be included as covariates when relevant.
 - Baseline leakage tests inject sentinel strings (intended cards, expected guesses, rationales, explanations, skip interpretations, AI reflections and human feedback) and assert that they never reach a baseline prompt (`tests/test_data_integrity.py`).
-- Every turn stores its prompt versions: `llm_prompt_version` (currently `hint_v5_rules_and_bonus` / `guess_v5_rules_and_bonus`) and `llm_system_prompt_version` (`hint_system_v5_<condition>` / `guess_system_v5_<condition>`). `code_commit` on the session row identifies the exact code.
+- Every turn stores its prompt versions: `llm_prompt_version` (currently `hint_v5_rules_and_bonus` / `guess_v5_rules_and_bonus` in the Prolific mode and `hint_v5_rules_open` / `guess_v5_rules_open` in the open mode) and `llm_system_prompt_version` (`hint_system_v5_<condition>` / `guess_system_v5_<condition>`). `code_commit` on the session row identifies the exact code.

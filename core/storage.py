@@ -22,6 +22,7 @@ from core.constants import (
 from core.game_logic import compute_round_score, get_final_medal
 from core.prolific import (
     attention_checks_failed,
+    is_prolific_study,
     provisional_analysis_eligible,
     resolve_run_type,
 )
@@ -896,8 +897,8 @@ def _llm_fields_for_turn(item):
         model = HINT_MODEL_NAME
         temperature = "0.55"
         # v5: the shared game rules, the bonus block, and the turns used and
-        # targets left in the prompts.
-        prompt_version = "hint_v5_rules_and_bonus"
+        # targets left in the prompts. The open mode drops the money line.
+        prompt_version = "hint_v5_rules_and_bonus" if is_prolific_study() else "hint_v5_rules_open"
         system_version = f"hint_system_v5_{condition}"
     else:
         raw = item.get("guess_raw_response", "")
@@ -916,7 +917,7 @@ def _llm_fields_for_turn(item):
         }
         model = GUESS_MODEL_NAME
         temperature = "0.2"
-        prompt_version = "guess_v5_rules_and_bonus"
+        prompt_version = "guess_v5_rules_and_bonus" if is_prolific_study() else "guess_v5_rules_open"
         system_version = f"guess_system_v5_{condition}"
     error = raw if str(raw).startswith("<api_error:") else ""
     return {

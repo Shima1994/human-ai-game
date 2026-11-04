@@ -47,7 +47,9 @@ user, as it contains the secrets.
 |---|---|---|---|
 | `OPENAI_API_KEY` | yes | Key for the OpenAI API | sent separately |
 | `DATABASE_URL` | yes | PostgreSQL connection URI | `postgresql://USER:PASSWORD@HOST:PORT/DBNAME` |
-| `PROLIFIC_COMPLETION_CODE` | yes (main study) | Completion code of the Prolific study, shown at the end and used for the "Return to Prolific" link | sent separately |
+| `STUDY_MODE` | no | `open` (default): no money and no Prolific are mentioned, e.g. for a course. `prolific`: the paid Prolific study with the star bonus and completion code | `open` |
+| `PROLIFIC_COMPLETION_CODE` | only with `STUDY_MODE=prolific` | Completion code of the Prolific study, shown at the end and used for the "Return to Prolific" link | sent separately |
+| `RUN_TYPE` | no | `test` or `pilot` labels every session of this server as test or pilot data, e.g. for a local copy | `test` |
 | `DEPLOYMENT_VERSION` | recommended | Stored with every session; identifies this server | `colaps-2026-10` |
 | `CODE_COMMIT` | recommended | Exact code version, stored with every session | output of `git rev-parse HEAD` |
 

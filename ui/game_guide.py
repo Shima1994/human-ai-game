@@ -3,6 +3,15 @@ from core.constants import (
     FINAL_GUESS_TIMER_SECONDS,
     GUESSER_TIMER_SECONDS,
 )
+from core.prolific import is_prolific_study
+
+# The star bonus is paid only in the Prolific mode (core.prolific.STUDY_MODES);
+# guide_sections() and guide_reminders() leave it out in the open mode.
+GUIDE_STAR_BONUS = (
+    "💷 **Bonus: if you complete the study, you receive £1 for every star you earn. "
+    "If you earn all 4 stars, you receive £5, one pound extra.**"
+)
+REMINDER_STAR_BONUS = " **If you complete the study, each star earns you a £1 bonus; all 4 stars earn you £5.**"
 
 GUIDE_OVERVIEW = """
 You and the AI are on the same team. The AI knows the same rules as you and is instructed to play as your teammate: like you, its goal is to find all the targets and earn as many stars as possible.
@@ -200,7 +209,7 @@ Score points by finding target cards together:
 
 Complete all 5 target cards in a round without selecting a bomb to earn a star. You can earn up to one star per round, and up to 4 stars across the whole study.
 
-💷 **Bonus: if you complete the study, you receive £1 for every star you earn. If you earn all 4 stars, you receive £5, one pound extra.**
+""" + GUIDE_STAR_BONUS + """
 
 🥇🥈🥉 At the end of the study, your total points across all 4 rounds decide your final medal.""",
     ),
@@ -235,9 +244,19 @@ GUIDE_REMINDERS = """
 - You may use Skip up to 2 times per round.
 - Avoid bomb cards — selecting one ends the round immediately.
 - Finding the clue-giver's intended card is worth more than finding any other target card.
-- Complete a round with all 5 targets and no bomb to earn a star. **If you complete the study, each star earns you a £1 bonus; all 4 stars earn you £5.**
+- Complete a round with all 5 targets and no bomb to earn a star.""" + REMINDER_STAR_BONUS + """
 - Answer reflection questions based on your genuine experience.
 - Play on your own: using AI tools such as ChatGPT is not allowed.
 
 The game will guide you through each step, so you do not need to memorize all of these instructions before starting.
 """
+
+
+def guide_sections():
+    if is_prolific_study():
+        return GUIDE_SECTIONS
+    return tuple((title, body.replace("\n\n" + GUIDE_STAR_BONUS, "")) for title, body in GUIDE_SECTIONS)
+
+
+def guide_reminders():
+    return GUIDE_REMINDERS if is_prolific_study() else GUIDE_REMINDERS.replace(REMINDER_STAR_BONUS, "")

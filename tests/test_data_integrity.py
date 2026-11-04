@@ -189,9 +189,10 @@ class RunTypeAndEligibilityTests(unittest.TestCase):
     def tearDown(self):
         storage.st = self.original_st
 
-    def row(self, completed=True, run_type_setting=""):
+    def row(self, completed=True, run_type_setting="", study_mode="prolific"):
         # Never read the developer's own secrets (which may say "pilot").
-        with patch("core.prolific.read_setting", lambda name: run_type_setting if name == "RUN_TYPE" else ""):
+        settings = {"RUN_TYPE": run_type_setting, "STUDY_MODE": study_mode}
+        with patch("core.prolific.read_setting", lambda name: settings.get(name, "")):
             return storage._session_row(completed=completed)
 
     def test_consent_timestamp_is_persisted(self):
@@ -214,6 +215,21 @@ class RunTypeAndEligibilityTests(unittest.TestCase):
         self.state.attention_check_profile_answer = "Daily"
         self.state.attention_check_mid_game_answer = 5
         self.assertFalse(self.row()["analysis_eligible"])
+
+    def test_open_mode_session_is_open_and_eligible(self):
+        row = self.row(study_mode="")
+        self.assertEqual(row["run_type"], "open")
+        self.assertTrue(row["analysis_eligible"])
+        self.assertFalse(self.row(completed=False, study_mode="open")["analysis_eligible"])
+
+    def test_open_mode_keeps_prolific_ids_out_of_the_participant_sample(self):
+        self.state.prolific_pid = "5f1a2b3c4d5e6f7a8b9c0d1e"
+        self.assertEqual(self.row(study_mode="open")["run_type"], "open")
+
+    def test_test_deployment_in_open_mode_stays_a_test(self):
+        row = self.row(run_type_setting="test", study_mode="open")
+        self.assertEqual(row["run_type"], "test")
+        self.assertFalse(row["analysis_eligible"])
 
     def test_pilot_deployment_is_labelled_pilot_and_not_eligible(self):
         self.state.prolific_pid = "5f1a2b3c4d5e6f7a8b9c0d1e"

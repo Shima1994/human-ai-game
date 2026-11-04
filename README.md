@@ -25,6 +25,13 @@ The clue-giver gives one English word and a number `N`. The guesser then picks `
 - The points of all four rounds (at most 40) decide the final medal: bronze from 10, silver from 20, gold from 30.
 - Participants who complete the study get a **bonus of £1 per star, or £5 for all four stars**. It is paid through Prolific after the study. The round summary shows the bonus so far, and the final page shows the total. The amount follows from `final_star_count` on the completed session row (`star_bonus_gbp` in `core/game_logic.py`).
 
+### Study mode
+
+The setting `STUDY_MODE` chooses between two modes:
+
+- `open` (default): the game can be shared without payment, e.g. in a course or on social media. Neither the guides, the summaries nor the AI prompts mention money or Prolific, the final page shows no completion code, and earning as many stars as possible stays the team goal. Sessions are stored with `run_type` `open`.
+- `prolific`: the paid Prolific study, with the bonus texts above, the Prolific completion code and the AI prompts used for the thesis data.
+
 ## Conditions
 
 | | `adaptive` | `baseline` |
@@ -36,7 +43,7 @@ The clue-giver gives one English word and a number `N`. The guesser then picks `
 | The AI keeps a memory of the whole game | Yes | No |
 | The AI gets the game facts (clues, guesses, results, skips) | Yes | Yes |
 
-In both conditions the AI gets the same game rules (as the participant's guide states them), the same text about the bonus, and the turns used and targets left. No prompt names the condition. `AI_PROMPTS.md` describes every prompt.
+In both conditions the AI gets the same game rules (as the participant's guide states them), the same text about the bonus (left out in the open mode), and the turns used and targets left. No prompt names the condition. `AI_PROMPTS.md` describes every prompt.
 
 ### Assignment
 
@@ -142,7 +149,7 @@ Missing values are stored as an empty string. Timestamps are in UTC (ISO 8601). 
 
 **Rounds:** whether all targets were found, whether a bomb was hit, `round_star`, `total_stars_so_far`, `round_end_reason` (`all_targets_found`, `bomb`, `completed_turn_limit` or `timeout_loss`), the AI's reflection, the human's reflection, the human's answers (`round_questionnaire_*`) and the AI's answers (`ai_round_questionnaire_*`).
 
-**Sessions:** the Prolific IDs, the profile answers, both attention checks (a submission counts as failed only when both are failed), `final_star_count`, the completion code, `run_type` (`participant`, `pilot` or `test`), and the versions of the experiment, schema, code, deployment and models.
+**Sessions:** the Prolific IDs, the profile answers, both attention checks (a submission counts as failed only when both are failed), `final_star_count`, the completion code, `run_type` (`participant`, `open`, `pilot` or `test`), and the versions of the experiment, schema, code, deployment and models.
 
 ## Running it locally
 

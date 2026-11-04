@@ -26,6 +26,7 @@ from core.constants import (
     POINTS_OTHER_TARGET,
     TARGET_COUNT,
 )
+from core.prolific import is_prolific_study
 from ui.components import (
     _guide_card,
     _guide_clue_panel,
@@ -303,9 +304,10 @@ def fig_skip():
 
 
 def fig_round_summary():
+    star = "Star earned! Your bonus so far: &pound;1" if is_prolific_study() else "Star earned!"
     body = (
         '<div class="summary-stat"><strong>Points this round:</strong> 8</div>'
-        '<div class="summary-stat"><strong>&#11088; Star earned! Your bonus so far: &pound;1</strong></div>'
+        f'<div class="summary-stat"><strong>&#11088; {star}</strong></div>'
     )
     return _figure(body, "The end of a round, when all targets were found without a bomb.")
 
@@ -351,6 +353,24 @@ NEUTRAL_COUNT = BOARD_SIZE - TARGET_COUNT - BOMB_COUNT
 
 # Each step: (role badge: "clue", "guess" or "", title, parts). A part is
 # either Markdown text or a function returning one picture.
+# Money and Prolific appear only in the Prolific mode (core.prolific.STUDY_MODES);
+# _for_study_mode() swaps these passages for the open mode.
+WALK_STAR_BONUS = (
+    " "
+    f"**Bonus: if you complete the study, you receive £{BONUS_PER_STAR_GBP} for every star. "
+    f"If you earn all {N_ROUNDS} stars, "
+    f"you receive £{ALL_STARS_BONUS_GBP}, one pound extra.**"
+)
+WALK_STUDY_END = ", read a short debriefing, and then receive your **completion code** for Prolific."
+WALK_STUDY_END_OPEN = " and read a short debriefing."
+
+
+def _for_study_mode(text):
+    if is_prolific_study():
+        return text
+    return text.replace(WALK_STAR_BONUS, "").replace(WALK_STUDY_END, WALK_STUDY_END_OPEN)
+
+
 GUIDE_WALKTHROUGH_SLIDES = (
     (
         "",
@@ -374,10 +394,7 @@ GUIDE_WALKTHROUGH_SLIDES = (
             f"possible over the {N_ROUNDS} rounds. "
             f"**+{POINTS_EXACT_INTENDED_TARGET}** for the card the clue-giver had in mind, "
             f"**+{POINTS_OTHER_TARGET}** for another target, 0 for a neutral card. "
-            f"Find all {TARGET_COUNT} targets without a bomb to earn a star. "
-            f"**Bonus: if you complete the study, you receive £{BONUS_PER_STAR_GBP} for every star. "
-            f"If you earn all {N_ROUNDS} stars, "
-            f"you receive £{ALL_STARS_BONUS_GBP}, one pound extra.**",
+            f"Find all {TARGET_COUNT} targets without a bomb to earn a star." + WALK_STAR_BONUS,
             guide_scoring_figure,
             f"Your points over all {N_ROUNDS} rounds decide your final medal.",
         ),
@@ -547,9 +564,9 @@ GUIDE_WALKTHROUGH_SLIDES = (
             "Next, a separate page asks a few short questions about the round. Rate each statement from "
             "1 (strongly disagree) to 5 (strongly agree); every statement needs an answer:",
             fig_round_questions,
-            f"After the **{N_ROUNDS}th round** the game ends: you see your final points and medal, read a "
-            "short debriefing, and then receive your **completion code** for Prolific. Before the real game, "
-            "you will play two short practice rounds.",
+            f"After the **{N_ROUNDS}th round** the game ends: you see your final points and medal"
+            + WALK_STUDY_END
+            + " Before the real game, you will play two short practice rounds.",
         ),
     ),
 )
@@ -583,7 +600,7 @@ def render_guide_walkthrough():
                 if callable(part):
                     st.markdown(part(), unsafe_allow_html=True)
                 else:
-                    st.markdown(part)
+                    st.markdown(_for_study_mode(part))
 
         back_col, dots_col, next_col = st.columns([1, 2, 1], vertical_alignment="center")
         with back_col:

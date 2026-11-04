@@ -17,6 +17,7 @@ from core.constants import (
     REFLECTION_MODEL_NAME,
     TARGET_COUNT,
 )
+from core.prolific import is_prolific_study
 from core.validation import mentions_board_word
 
 client = None
@@ -564,6 +565,18 @@ GAME_RULES = """GAME RULES (the same rules your human teammate read before the g
 """
 
 
+# Told to the AI only in the Prolific mode; the open mode pays no bonus, so
+# the line is dropped there and the star goal above it remains.
+MONEY_BONUS_LINE = (
+    "- Your human teammate receives a real money bonus for every round in which your team finds all 5 targets "
+    "without picking a bomb: £1 per such round, and £5 instead of £4 if your team succeeds in all 4 rounds.\n"
+)
+
+
+def system_prompt_for_study_mode(prompt):
+    return prompt if is_prolific_study() else prompt.replace(MONEY_BONUS_LINE, "")
+
+
 HINT_SYSTEM_PROMPT = """You are an expert clue-giver in a cooperative Codenames-style word game. You are partnered with one human teammate. Your shared goal is to find all target words quickly without picking either bomb.
 
 WHAT IS AT STAKE
@@ -907,7 +920,9 @@ def _generate_hint_with_forbidden(
         attempts += 1
         try:
             raw, elapsed = call_openai_chat(
-                HINT_SYSTEM_PROMPT if condition == "adaptive" else BASELINE_HINT_SYSTEM_PROMPT,
+                system_prompt_for_study_mode(
+                    HINT_SYSTEM_PROMPT if condition == "adaptive" else BASELINE_HINT_SYSTEM_PROMPT
+                ),
                 build_hint_user_prompt(
                     target_words,
                     bomb_words,
@@ -1297,7 +1312,9 @@ def ai_guess(
     raw = ""
     try:
         raw, elapsed = call_openai_chat(
-            GUESS_SYSTEM_PROMPT if condition == "adaptive" else BASELINE_GUESS_SYSTEM_PROMPT,
+            system_prompt_for_study_mode(
+                GUESS_SYSTEM_PROMPT if condition == "adaptive" else BASELINE_GUESS_SYSTEM_PROMPT
+            ),
             build_guess_user_prompt(
                 board,
                 hint,
@@ -1366,7 +1383,9 @@ def ai_guess(
         ):
             try:
                 repair_raw, repair_elapsed = call_openai_chat(
-                    GUESS_SYSTEM_PROMPT if condition == "adaptive" else BASELINE_GUESS_SYSTEM_PROMPT,
+                    system_prompt_for_study_mode(
+                        GUESS_SYSTEM_PROMPT if condition == "adaptive" else BASELINE_GUESS_SYSTEM_PROMPT
+                    ),
                     build_guess_repair_prompt(
                         board,
                         hint,

@@ -75,6 +75,7 @@ from core.prolific import (
     ATTENTION_CHECK_MID_GAME_ROUND,
     ATTENTION_CHECK_PROFILE_OPTIONS,
     ATTENTION_CHECK_PROFILE_QUESTION,
+    is_prolific_study,
     prolific_complete_url,
     prolific_completion_code,
 )
@@ -104,9 +105,9 @@ from ui.game_guide import (
     CLUE_GIVER_STEPS,
     GUIDE_NO_AI_TOOLS,
     GUIDE_OVERVIEW,
-    GUIDE_REMINDERS,
     GUIDE_ROLE,
-    GUIDE_SECTIONS,
+    guide_reminders,
+    guide_sections,
 )
 from ui.guide_walkthrough import render_guide_walkthrough
 from ui.study_documents import (
@@ -364,7 +365,7 @@ def _render_written_guide():
     )
     # Targets, neutral cards and bombs come first (section 3): the
     # clue-giver section below already uses these terms.
-    (cards_title, cards_content), *later_sections = GUIDE_SECTIONS
+    (cards_title, cards_content), *later_sections = guide_sections()
     render_guide_section(3, cards_title, cards_content, section_icons[0], expanded=True)
 
     with st.expander(
@@ -405,7 +406,7 @@ def _render_written_guide():
             "MOST IMPORTANT THINGS TO REMEMBER</div>",
             unsafe_allow_html=True,
         )
-        st.markdown(GUIDE_REMINDERS)
+        st.markdown(guide_reminders())
 
 
 def _guide_role_with_badges():
@@ -3183,12 +3184,15 @@ def screen_round_summary():
         guesses_text = ", ".join(st.session_state.guesses) if st.session_state.guesses else "No guesses"
         round_score = compute_round_score()
         round_star = bool(st.session_state.get("round_star", False))
-        star_label = (
-            "&#11088; Star earned! Your bonus so far: "
-            f"&pound;{star_bonus_gbp(st.session_state.get('total_stars_so_far', 0))}"
-            if round_star
-            else "No star this round"
-        )
+        if not round_star:
+            star_label = "No star this round"
+        elif is_prolific_study():
+            star_label = (
+                "&#11088; Star earned! Your bonus so far: "
+                f"&pound;{star_bonus_gbp(st.session_state.get('total_stars_so_far', 0))}"
+            )
+        else:
+            star_label = "&#11088; Star earned!"
         timed_out_loss = st.session_state.get("round_end_reason") == "timeout_loss"
         outcome = "Bomb hit" if st.session_state.round_bomb_hit else (
             "Timed out" if timed_out_loss else (
@@ -3478,13 +3482,18 @@ def screen_game_over():
         unsafe_allow_html=True,
     )
 
-    col1, col2, col3 = st.columns(3)
+    # The bonus is paid only in the Prolific mode; the open mode shows stars
+    # and medal alone.
+    if is_prolific_study():
+        col1, col2, col3 = st.columns(3)
+        col2.markdown(
+            f"<div class='summary-stat'><strong>&#128183; Your bonus</strong><br>&pound;{star_bonus_gbp(total_stars)}</div>",
+            unsafe_allow_html=True,
+        )
+    else:
+        col1, col3 = st.columns(2)
     col1.markdown(
         f"<div class='summary-stat'><strong>&#11088; Stars earned</strong><br>{total_stars} / {N_ROUNDS}</div>",
-        unsafe_allow_html=True,
-    )
-    col2.markdown(
-        f"<div class='summary-stat'><strong>&#128183; Your bonus</strong><br>&pound;{star_bonus_gbp(total_stars)}</div>",
         unsafe_allow_html=True,
     )
     col3.markdown(
@@ -3540,6 +3549,10 @@ def screen_game_over():
         )
     else:
         st.success(f"Thank you, {player_name}. Your answers and game data have been saved.")
+
+    if not is_prolific_study():
+        st.caption("You may now close this browser tab.")
+        return
 
     # The completion code appears only here, after Finish study (not on the
     # debriefing page), so the participant reads the debriefing first.
