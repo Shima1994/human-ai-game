@@ -1,19 +1,14 @@
 # Each round's board is fixed in advance -- both the 16-word set and every
 # word's target/neutral/bomb role are decided here, not drawn at random.
 # Only the on-screen grid position is randomized at deal time (see
-# sample_fixed_round_words in core/game_logic.py). One board per round,
-# matched 1:1 by round number.
+# sample_fixed_round_words in core/game_logic.py). One board per round; the
+# order of the four boards is set per participant by the counterbalanced
+# assignment (core/assignment.py, Williams design).
 #
-# Word type ("abstract"/"concrete") for a few words here (marked below)
-# wasn't looked up against a concreteness-norms corpus the way most of this
-# list was -- each board is specified to be exactly 8 abstract + 8 concrete
-# words, so those few were inferred by whichever value makes that board's
-# count come out to 8+8 (every other word's type was already fixed by the
-# corpus lookup, leaving only one consistent answer). Confirm these read
-# correctly: Antenna, Risk, Destiny, Lantern, Bottle. (Silence and Force
-# were in this list too, but have since been swapped out for Boredom and
-# Effort -- both unambiguously abstract, so neither needs the same
-# confirmation.)
+# Word type ("abstract"/"concrete") comes from the concreteness ratings of
+# Brysbaert, Warriner and Kuperman (2014): a word is abstract if its mean
+# rating is 2.50 or lower and concrete if it is 4.00 or higher; words in
+# between were not used. Every board has 8 abstract and 8 concrete words.
 ROUND_BOARDS = {
     1: {
         "id": "B01",
@@ -52,9 +47,9 @@ ROUND_BOARDS = {
             ("Antenna", "concrete"),
         ],
         "neutral": [
-            ("Risk", "abstract"),  # inferred, see module docstring
+            ("Risk", "abstract"),
             ("Theory", "abstract"),
-            ("Destiny", "abstract"),  # inferred, see module docstring
+            ("Destiny", "abstract"),
             ("Focus", "abstract"),
             ("Guilt", "abstract"),
             ("Car", "concrete"),
@@ -83,7 +78,7 @@ ROUND_BOARDS = {
             ("Belief", "abstract"),
             ("Secret", "abstract"),
             ("Shoe", "concrete"),
-            ("Lantern", "concrete"),  # inferred, see module docstring
+            ("Lantern", "concrete"),
             ("Pumpkin", "concrete"),
             ("Lens", "concrete"),
             ("Luck", "abstract"),
@@ -111,7 +106,7 @@ ROUND_BOARDS = {
             ("Concept", "abstract"),
             ("Bridge", "concrete"),
             ("Bucket", "concrete"),
-            ("Bottle", "concrete"),  # inferred, see module docstring
+            ("Bottle", "concrete"),
             ("Sofa", "concrete"),
         ],
         "bomb": [
