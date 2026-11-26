@@ -1,8 +1,8 @@
-# Human–AI Cooperative Word Game
+# Human-AI Cooperative Word Game
 
 A Streamlit app for a study on shared understanding between a person and an AI teammate. The two play a word-association game inspired by Codenames.
 
-There are two conditions, `adaptive` and `baseline`. Both collect the same data. They differ in one thing: whether the explanations and reflections of each teammate are passed on to the other.
+There are two conditions, `adaptive` and `baseline`. Both collect the same data. They differ in what the AI receives from earlier turns and in whether the participant sees the AI's explanations and reflections.
 
 ## The game
 
@@ -39,8 +39,8 @@ The setting `STUDY_MODE` chooses between two modes:
 | Human reasons and reflections are collected | Yes | Yes |
 | AI reasoning and explanations are collected | Yes | Yes |
 | The human sees the AI's explanations and reflection | Yes | No |
-| The AI gets the human's explanations, ratings and reflections | Yes | No |
-| The AI keeps a memory of the whole game | Yes | No |
+| The AI gets the human's intended cards, predicted picks, ratings, explanations, skip interpretations, replacement cards and reflections | Yes | No |
+| The AI keeps a summary of its teammate over the whole game | Yes | No |
 | The AI gets the game facts (clues, guesses, results, skips) | Yes | Yes |
 
 In both conditions the AI gets the same game rules (as the participant's guide states them), the same text about the bonus (left out in the open mode), and the turns used and targets left. No prompt names the condition. `AI_PROMPTS.md` describes every prompt.
@@ -115,6 +115,7 @@ ui/
 static/                   CSS and fonts
 .streamlit/config.toml    Streamlit settings
 tests/                    pytest tests
+analysis/                 Analysis scripts and anonymised data of the thesis (see analysis/README.md)
 AI_PROMPTS.md             The AI prompts and what each condition sees
 DEPLOYMENT.md             Running the app on a server
 ```
@@ -184,4 +185,4 @@ The tests use no database and no OpenAI key.
 
 ## Research purpose
 
-This app is part of the Master's thesis *"Investigating Intersubjective Alignment in Human–AI Collaboration Through a Cooperative Word Association Game"*. It compares whether sharing and reusing short explanations between the teammates improves their coordination, against a baseline that collects the same explanations without sharing them.
+This app is part of the Master's thesis *"Investigating Intersubjective Alignment in Human-AI Collaboration Through a Cooperative Word Association Game"*. It compares an adaptive AI teammate, which reuses what the participant communicated in earlier turns, with a baseline AI that collects the same information without using it. The analysis of the study data is in [analysis/](analysis/).
